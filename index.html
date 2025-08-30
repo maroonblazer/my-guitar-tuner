@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guitar Tuner</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Guitar Tuner</h1>
+            <div class="controls">
+                <select id="tuningSelect" class="tuning-dropdown">
+                    <option value="standard">Standard (EADGBE)</option>
+                </select>
+                <button id="themeToggle" class="theme-toggle">🌙</button>
+                <select id="deviceSelect" class="device-select" style="display: none;">
+                    <option value="">Select Audio Device</option>
+                </select>
+            </div>
+        </header>
+
+        <main>
+            <div class="tuner-display">
+                <div class="note-display">
+                    <div class="note-name" id="noteName">--</div>
+                    <div class="frequency-display">
+                        <span id="currentFreq">0.00</span> Hz
+                        <span class="target-freq">Target: <span id="targetFreq">--</span> Hz</span>
+                    </div>
+                </div>
+
+                <div class="meter-container">
+                    <canvas id="needleMeter" width="400" height="300"></canvas>
+                    <div class="meter-labels">
+                        <span class="label-left">-50¢</span>
+                        <span class="label-center">0</span>
+                        <span class="label-right">+50¢</span>
+                    </div>
+                </div>
+
+                <div class="status-display">
+                    <div class="tuning-status" id="tuningStatus">Click Start to begin tuning</div>
+                    <div class="confidence-indicator">
+                        <span>Signal: </span>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Debug Overlay -->
+                <div class="debug-overlay" id="debugOverlay" style="display: none;">
+                    <div class="debug-header">
+                        <span>Debug Info</span>
+                        <button id="debugToggle" class="debug-toggle">Hide</button>
+                    </div>
+                    <div class="debug-content">
+                        <div class="debug-section">
+                            <h4>Audio Levels</h4>
+                            <div class="debug-item">RMS: <span id="debugRMS">0.000000</span></div>
+                            <div class="debug-item">Peak: <span id="debugPeak">0.000000</span></div>
+                            <div class="debug-item">Sample Rate: <span id="debugSampleRate">--</span></div>
+                        </div>
+                        <div class="debug-section">
+                            <h4>Pitch Detection</h4>
+                            <div class="debug-item">Raw Freq: <span id="debugRawFreq">--</span> Hz</div>
+                            <div class="debug-item">Confidence: <span id="debugConfidence">--</span></div>
+                            <div class="debug-item">Period: <span id="debugPeriod">--</span> samples</div>
+                            <div class="debug-item">Processing: <span id="debugProcessingTime">--</span> ms</div>
+                        </div>
+                        <div class="debug-section">
+                            <h4>Autocorrelation</h4>
+                            <div class="debug-item">Best Offset: <span id="debugBestOffset">--</span></div>
+                            <div class="debug-item">Max Correlation: <span id="debugMaxCorrelation">--</span></div>
+                            <div class="debug-item">Harmonic Detected: <span id="debugHarmonic">--</span></div>
+                        </div>
+                        <div class="debug-section">
+                            <h4>Waveform Display</h4>
+                            <canvas id="debugWaveform" width="300" height="100"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-controls">
+                <button id="startButton" class="start-button">Start Tuning</button>
+                <button id="stopButton" class="stop-button" style="display: none;">Stop</button>
+                <button id="debugButton" class="debug-button">Debug Info</button>
+            </div>
+        </main>
+
+        <footer>
+            <div class="device-info" id="deviceInfo">
+                <span>Audio Device: </span><span id="currentDevice">Not connected</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/tunings.js"></script>
+    <script src="js/preferences.js"></script>
+    <script src="js/audio-input.js"></script>
+    <script src="js/pitch-detector.js"></script>
+    <script src="js/tuner-display.js"></script>
+    <script src="js/debug-overlay.js"></script>
+    <script src="js/test-tone-generator.js"></script>
+    <script src="js/performance-profiler.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
