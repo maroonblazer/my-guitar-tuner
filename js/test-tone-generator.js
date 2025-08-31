@@ -24,7 +24,6 @@ class TestToneGenerator {
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             this.audioContext = new AudioContext();
-            console.log('Test tone generator initialized');
             return true;
         } catch (error) {
             console.error('Failed to initialize test tone generator:', error);
@@ -64,7 +63,6 @@ class TestToneGenerator {
         const oscillator = this.createOscillator();
         if (!oscillator) return false;
 
-        console.log(`🎵 Playing test tone: ${this.currentFrequency.toFixed(2)}Hz`);
         
         oscillator.start();
         this.isPlaying = true;
@@ -91,7 +89,6 @@ class TestToneGenerator {
             this.oscillator = null;
             this.gainNode = null;
             this.isPlaying = false;
-            console.log('🔇 Test tone stopped');
         }
     }
 
@@ -106,7 +103,6 @@ class TestToneGenerator {
         const validTypes = ['sine', 'square', 'sawtooth', 'triangle'];
         if (validTypes.includes(type) && this.oscillator) {
             this.oscillator.type = type;
-            console.log(`🎼 Waveform changed to: ${type}`);
         }
     }
 
@@ -130,14 +126,12 @@ class TestToneGenerator {
         const stepSize = (endFreq - startFreq) / steps;
         const stepDuration = duration / steps;
         
-        console.log(`🔄 Starting frequency sweep: ${startFreq}Hz → ${endFreq}Hz over ${duration}ms`);
         
         let currentStep = 0;
         const sweepInterval = setInterval(() => {
             if (currentStep >= steps) {
                 clearInterval(sweepInterval);
                 this.stop();
-                console.log('✅ Frequency sweep completed');
                 return;
             }
 
@@ -179,7 +173,6 @@ class TestToneGenerator {
             gainNodes.push(gain);
         });
 
-        console.log(`🎼 Playing chord: ${frequencies.map(f => f.toFixed(1)).join(', ')}Hz`);
         this.isPlaying = true;
 
         // Store references for cleanup
@@ -211,13 +204,11 @@ class TestToneGenerator {
             this.oscillators = null;
             this.gainNodes = null;
             this.isPlaying = false;
-            console.log('🔇 Chord stopped');
         }
     }
 
     // Test accuracy by playing known frequencies and measuring detection
     runAccuracyTest() {
-        console.log('🧪 Starting pitch detection accuracy test...');
         
         const testSequence = [
             { name: 'E2 (Low E)', freq: 82.407, duration: 3000 },
@@ -232,12 +223,10 @@ class TestToneGenerator {
         let currentTest = 0;
         const runNextTest = () => {
             if (currentTest >= testSequence.length) {
-                console.log('✅ Accuracy test completed');
                 return;
             }
 
             const test = testSequence[currentTest];
-            console.log(`🎯 Testing: ${test.name} (${test.freq}Hz)`);
             
             this.playTone(test.freq);
             

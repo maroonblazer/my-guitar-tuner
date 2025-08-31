@@ -24,7 +24,6 @@ const Preferences = {
             }
             
             this.detectSystemTheme();
-            console.log('Preferences loaded:', this.current);
             return this.current;
         } catch (error) {
             console.error('Failed to load preferences:', error);
@@ -36,7 +35,6 @@ const Preferences = {
     save: function() {
         try {
             localStorage.setItem('tunerPreferences', JSON.stringify(this.current));
-            console.log('Preferences saved');
             return true;
         } catch (error) {
             console.error('Failed to save preferences:', error);
@@ -63,7 +61,6 @@ const Preferences = {
         this.current = { ...this.defaults };
         this.save();
         this.notifyChange('reset', null);
-        console.log('Preferences reset to defaults');
     },
 
     detectSystemTheme: function() {
@@ -88,7 +85,6 @@ const Preferences = {
             themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
         }
         
-        console.log('Applied theme:', theme);
     },
 
     export: function() {
@@ -108,7 +104,6 @@ const Preferences = {
             link.download = `guitar-tuner-settings-${new Date().toISOString().split('T')[0]}.json`;
             link.click();
             
-            console.log('Settings exported');
             return true;
         } catch (error) {
             console.error('Failed to export settings:', error);
@@ -135,7 +130,6 @@ const Preferences = {
                         }
                     }
                     
-                    console.log('Settings imported successfully');
                     resolve(true);
                 } catch (error) {
                     console.error('Failed to import settings:', error);

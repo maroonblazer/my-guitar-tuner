@@ -111,7 +111,6 @@ const Tunings = {
             const customTunings = JSON.parse(localStorage.getItem('customTunings')) || {};
             customTunings[key] = tuningData;
             localStorage.setItem('customTunings', JSON.stringify(customTunings));
-            console.log('Custom tuning added:', key);
             return true;
         } catch (error) {
             console.error('Failed to save custom tuning:', error);
@@ -125,7 +124,6 @@ const Tunings = {
             Object.keys(customTunings).forEach(key => {
                 this[key] = customTunings[key];
             });
-            console.log('Loaded custom tunings:', Object.keys(customTunings));
         } catch (error) {
             console.error('Failed to load custom tunings:', error);
         }
@@ -139,7 +137,6 @@ const Tunings = {
                 const customTunings = JSON.parse(localStorage.getItem('customTunings')) || {};
                 delete customTunings[key];
                 localStorage.setItem('customTunings', JSON.stringify(customTunings));
-                console.log('Custom tuning removed:', key);
                 return true;
             } catch (error) {
                 console.error('Failed to remove custom tuning:', error);

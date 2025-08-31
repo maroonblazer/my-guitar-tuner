@@ -44,7 +44,6 @@ class TunerDisplay {
         };
 
         this.startAnimation();
-        console.log('Tuner display initialized');
         return true;
     }
 
@@ -69,7 +68,6 @@ class TunerDisplay {
         this.centerY = this.height * 0.75;
         this.radius = Math.min(this.width, this.height) * 0.35;
         
-        console.log(`Canvas setup: ${this.width}x${this.height}, radius: ${this.radius}`);
     }
 
     getThemeColors(theme) {

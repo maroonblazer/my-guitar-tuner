@@ -11,8 +11,6 @@ class PitchDetector {
         this.minPeriod = Math.floor(this.sampleRate / this.maxFrequency);
         this.maxPeriod = Math.floor(this.sampleRate / this.minFrequency);
         
-        console.log(`Pitch detector initialized: ${this.minFrequency}-${this.maxFrequency}Hz range`);
-        console.log(`Period range: ${this.minPeriod}-${this.maxPeriod} samples`);
     }
 
     normalizeAudioBuffer(buffer) {
@@ -29,22 +27,15 @@ class PitchDetector {
             for (let i = 0; i < buffer.length; i++) {
                 buffer[i] = (buffer[i] / max) * gainBoost;
             }
-            console.log(`🔊 Strong signal: max=${max.toFixed(6)}, gentle gain=${gainBoost.toFixed(1)}x`);
         } else if (max > 0.0001) {
-            // Medium signal - normal processing
             const gainBoost = Math.min(10.0, 0.1 / max);
             for (let i = 0; i < buffer.length; i++) {
                 buffer[i] = (buffer[i] / max) * gainBoost;
             }
-            console.log(`🔊 Medium signal: max=${max.toFixed(6)}, normal gain=${gainBoost.toFixed(1)}x`);
         } else if (max > 0.0000001) {
-            // Weak signal - aggressive boost
             const gainBoost = Math.min(2000.0, 0.05 / max);
             for (let i = 0; i < buffer.length; i++) {
                 buffer[i] = (buffer[i] / max) * gainBoost;
-            }
-            if (Math.random() < 0.1) {
-                console.log(`🔊 Weak signal: max=${max.toFixed(8)}, aggressive gain=${gainBoost.toFixed(1)}x`);
             }
         }
         return buffer;
@@ -59,9 +50,7 @@ class PitchDetector {
             if (buffer[i] < -0.00001) negativeCount++;
         }
         
-        // Fix inverted signals (Spark 2 might have inverted polarity)
         if (positiveCount === 0 && negativeCount > buffer.length * 0.1) {
-            console.log('🔧 Spark 2 signal inverted - fixing polarity');
             for (let i = 0; i < buffer.length; i++) {
                 buffer[i] = -buffer[i];
             }
@@ -163,17 +152,6 @@ class PitchDetector {
             ? maxCorrelation / peakAnalysis.significantPeaks[1]?.correlation || 1
             : 1;
         
-        // Log detailed peak analysis occasionally
-        if (Math.random() < 0.1 && peakAnalysis.significantPeaks.length > 0) {
-            console.log('🎯 Autocorrelation Peak Analysis:');
-            console.log(`   Best correlation: ${maxCorrelation.toFixed(4)} at offset ${bestOffset} (${(this.sampleRate / bestOffset).toFixed(1)}Hz)`);
-            console.log(`   Total significant peaks: ${peakAnalysis.totalPeaks}`);
-            console.log(`   Confidence ratio: ${peakAnalysis.confidenceRatio.toFixed(2)}`);
-            
-            peakAnalysis.significantPeaks.slice(0, 3).forEach((peak, index) => {
-                console.log(`   Peak ${index + 1}: ${peak.frequency.toFixed(1)}Hz (${(peak.relativeStrength * 100).toFixed(1)}% strength)`);
-            });
-        }
         
         if (bestOffset === -1 || maxCorrelation < this.confidenceThreshold) {
             return {
@@ -202,11 +180,6 @@ class PitchDetector {
         const frequency = this.sampleRate / refinedOffset;
         const finalCorrelation = maxCorrelation;
         
-        // Debug: log what we found
-        if (Math.random() < 0.1) {
-            const originalFreq = this.sampleRate / bestOffset;
-            console.log(`🔍 Autocorr: orig=${originalFreq.toFixed(1)}Hz, fund=${frequency.toFixed(1)}Hz, conf=${finalCorrelation.toFixed(3)}`);
-        }
         
         // Enhanced Guitar-specific harmonic detection
         let guitarFundamental = frequency;
@@ -215,11 +188,7 @@ class PitchDetector {
         // Check if this frequency could be a harmonic of a guitar string
         const guitarFundamentals = [82.407, 110.000, 146.832, 195.998, 246.942, 329.628]; // Precise standard tuning
         
-        // Only do detailed logging occasionally to reduce noise
-        const shouldLog = Math.random() < 0.05;
-        if (shouldLog) {
-            console.log(`🔍 Checking ${frequency.toFixed(1)}Hz against guitar fundamentals:`);
-        }
+        const shouldLog = false;
         
         let bestMatch = null;
         let bestMatchError = Infinity;
@@ -227,9 +196,6 @@ class PitchDetector {
         // First check if it's already close to a fundamental (within 2%)
         for (let fundamental of guitarFundamentals) {
             const error = Math.abs(frequency - fundamental) / fundamental;
-            if (shouldLog) {
-                console.log(`  ${fundamental.toFixed(1)}Hz: error=${(error*100).toFixed(1)}% (${error < 0.02 ? 'MATCH' : 'no match'})`);
-            }
             if (error < 0.02 && error < bestMatchError) {
                 bestMatch = { fundamental, harmonic: 1, error, confidence: 1.0 - error };
                 bestMatchError = error;
@@ -238,7 +204,6 @@ class PitchDetector {
         
         // If not a fundamental, check harmonics (2nd, 3rd, 4th, 5th)
         if (!bestMatch) {
-            if (shouldLog) console.log(`  Checking harmonics:`);
             
             for (let fundamental of guitarFundamentals) {
                 for (let harmonic = 2; harmonic <= 5; harmonic++) {
@@ -248,9 +213,6 @@ class PitchDetector {
                     // Be more strict with higher harmonics since they're less reliable
                     const maxError = harmonic === 2 ? 0.03 : (harmonic === 3 ? 0.025 : 0.02);
                     
-                    if (shouldLog) {
-                        console.log(`    ${fundamental.toFixed(1)}Hz x${harmonic} = ${harmonicFreq.toFixed(1)}Hz: error=${(error*100).toFixed(1)}% (${error < maxError ? 'MATCH' : 'no match'})`);
-                    }
                     
                     if (error < maxError && error < bestMatchError) {
                         // Confidence decreases with higher harmonics
@@ -268,19 +230,12 @@ class PitchDetector {
             const minConfidence = bestMatch.harmonic === 1 ? 0.9 : (bestMatch.harmonic === 2 ? 0.6 : 0.4);
             
             if (bestMatch.confidence >= minConfidence) {
-                if (shouldLog || bestMatch.harmonic > 1) {
-                    console.log(`🎸 Harmonic detected: ${frequency.toFixed(1)}Hz → ${bestMatch.fundamental.toFixed(1)}Hz (${bestMatch.harmonic}x, conf: ${bestMatch.confidence.toFixed(2)})`);
-                }
                 guitarFundamental = bestMatch.fundamental;
                 harmonicInfo = { 
                     detected: bestMatch.harmonic > 1, 
                     harmonic: bestMatch.harmonic, 
                     confidence: bestMatch.confidence 
                 };
-            } else {
-                if (shouldLog) {
-                    console.log(`🎸 Harmonic match too weak: ${bestMatch.confidence.toFixed(2)} < ${minConfidence}, using original frequency`);
-                }
             }
         }
         
@@ -302,44 +257,6 @@ class PitchDetector {
         }
         rms = Math.sqrt(rms / buffer.length);
         
-        // Log audio levels more frequently for debugging - show RMS vs threshold relationship
-        if (Math.random() < 0.3) { // 30% chance to log - even more frequent for debugging
-            const isSilent = rms < threshold;
-            const ratio = rms / threshold;
-            console.log(`🔊 Audio: RMS=${rms.toFixed(8)} (${ratio.toFixed(1)}x threshold), silent=${isSilent}`);
-            
-            // Also log peak level and signal characteristics
-            let peak = 0;
-            let positiveCount = 0;
-            let negativeCount = 0;
-            
-            for (let i = 0; i < buffer.length; i++) {
-                const abs = Math.abs(buffer[i]);
-                if (abs > peak) peak = abs;
-                
-                if (buffer[i] > 0.00001) positiveCount++;
-                if (buffer[i] < -0.00001) negativeCount++;
-            }
-            
-            console.log(`📊 Peak level: ${peak.toFixed(8)}`);
-            console.log(`📊 Signal balance: +${positiveCount} / -${negativeCount} samples`);
-            
-            // Check for potential clipping or unusual patterns
-            if (peak > 0.9) {
-                console.log('⚠️ Potential clipping detected!');
-            }
-            if (positiveCount === 0 || negativeCount === 0) {
-                console.log('⚠️ DC offset or one-sided signal detected!');
-                
-                // Fix inverted/one-sided signals
-                if (positiveCount === 0 && negativeCount > buffer.length * 0.1) {
-                    console.log('🔧 Fixing inverted signal by flipping polarity');
-                    for (let i = 0; i < buffer.length; i++) {
-                        buffer[i] = -buffer[i];
-                    }
-                }
-            }
-        }
         
         return rms < threshold;
     }
@@ -383,7 +300,6 @@ class PitchDetector {
         
         if (result.frequency > 0 && result.confidence > this.confidenceThreshold) {
             const noteInfo = this.frequencyToNote(result.frequency);
-            console.log(`🔧 Pitch detector returning: freq=${result.frequency}, conf=${result.confidence}, note=${noteInfo.note}${noteInfo.octave}`);
             return {
                 frequency: result.frequency,
                 confidence: result.confidence,
@@ -433,7 +349,6 @@ class PitchDetector {
         this.sampleRate = sampleRate;
         this.minPeriod = Math.floor(this.sampleRate / this.maxFrequency);
         this.maxPeriod = Math.floor(this.sampleRate / this.minFrequency);
-        console.log(`Updated sample rate to ${sampleRate}Hz`);
     }
 
     setFrequencyRange(minFreq, maxFreq) {
@@ -441,12 +356,10 @@ class PitchDetector {
         this.maxFrequency = maxFreq;
         this.minPeriod = Math.floor(this.sampleRate / this.maxFrequency);
         this.maxPeriod = Math.floor(this.sampleRate / this.minFrequency);
-        console.log(`Updated frequency range: ${minFreq}-${maxFreq}Hz`);
     }
 
     setConfidenceThreshold(threshold) {
         this.confidenceThreshold = threshold;
-        console.log(`Updated confidence threshold: ${threshold}`);
     }
 
     getStats() {
