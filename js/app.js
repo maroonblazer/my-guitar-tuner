@@ -412,6 +412,7 @@ class GuitarTunerApp {
             const noteStr = pitchData.note && pitchData.octave !== undefined 
                 ? `${pitchData.note}${pitchData.octave}` 
                 : 'Unknown';
+        }
     }
 
     detectString(frequency) {
