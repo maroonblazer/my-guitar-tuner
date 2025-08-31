@@ -11,7 +11,7 @@ const stream = await navigator.mediaDevices.getUserMedia({
     noiseSuppression: false,
     autoGainControl: false,
     latency: 0.01,
-    sampleRate: 48000,
+    sampleRate: 44100,
     channelCount: 1
   }
 });
@@ -44,7 +44,7 @@ const stream = await navigator.mediaDevices.getUserMedia(constraints);
 ```javascript
 // Create audio context
 const audioContext = new (window.AudioContext || window.webkitAudioContext)({
-  sampleRate: 48000,
+  sampleRate: 44100,
   latencyHint: 'interactive'
 });
 

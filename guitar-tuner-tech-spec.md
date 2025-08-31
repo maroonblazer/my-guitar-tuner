@@ -15,7 +15,7 @@ const constraints = {
     noiseSuppression: false,
     autoGainControl: false,
     latency: 0.01,
-    sampleRate: 48000,
+    sampleRate: 44100,
     channelCount: 1
   }
 };
@@ -24,7 +24,7 @@ const constraints = {
 ### 1.3 AudioContext Setup
 ```javascript
 const audioContext = new (window.AudioContext || window.webkitAudioContext)({
-  sampleRate: 48000,
+  sampleRate: 44100,
   latencyHint: 'interactive'
 });
 ```

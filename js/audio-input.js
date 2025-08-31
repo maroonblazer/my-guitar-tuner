@@ -24,7 +24,7 @@ class AudioInput {
                 noiseSuppression: false,
                 autoGainControl: false,
                 latency: { ideal: 0.01 },
-                sampleRate: { ideal: 48000 },
+                sampleRate: { ideal: 44100 },
                 channelCount: 1
             }
         };

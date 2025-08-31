@@ -1,7 +1,7 @@
 // Mock Web Audio API for testing
 global.AudioContext = class MockAudioContext {
   constructor() {
-    this.sampleRate = 48000;
+    this.sampleRate = 44100;
     this.state = 'running';
   }
   

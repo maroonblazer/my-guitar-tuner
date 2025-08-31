@@ -73,12 +73,13 @@ const Preferences = {
     toggleTheme: function() {
         const newTheme = this.current.theme === 'light' ? 'dark' : 'light';
         this.set('theme', newTheme);
+        this.applyTheme();
         return newTheme;
     },
 
     applyTheme: function() {
         const theme = this.get('theme');
-        document.body.className = theme === 'dark' ? 'dark-theme' : '';
+        document.body.className = theme === 'dark' ? 'dark-theme' : 'light-theme';
         
         const themeToggle = document.getElementById('themeToggle');
         if (themeToggle) {
@@ -212,6 +213,11 @@ const Preferences = {
         return custom;
     }
 };
+
+// Make Preferences available globally for debugging and testing
+if (typeof window !== 'undefined') {
+    window.Preferences = Preferences;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     Preferences.load();

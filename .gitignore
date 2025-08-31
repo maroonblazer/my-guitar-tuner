@@ -25,3 +25,10 @@ npm-debug.log*
 # Local development
 .env
 .env.local
+
+# Dependencies
+node_modules/
+
+# Test artifacts
+playwright-report/
+test-results/

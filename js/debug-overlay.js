@@ -295,7 +295,7 @@ class DebugOverlay {
                 peaks.push({
                     offset: current.offset,
                     correlation: current.correlation,
-                    frequency: 48000 / current.offset // Assuming 48kHz sample rate
+                    frequency: (this.lastAudioData?.sampleRate || 44100) / current.offset
                 });
             }
         }

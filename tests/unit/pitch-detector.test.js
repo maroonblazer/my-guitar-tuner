@@ -4,7 +4,7 @@
 
 // Mock PitchDetector since it's a class
 class PitchDetector {
-  constructor(sampleRate = 48000) {
+  constructor(sampleRate = 44100) {
     this.sampleRate = sampleRate;
     this.bufferSize = 4096;
     this.processingBuffer = new Float32Array(2048);
@@ -159,7 +159,7 @@ describe('PitchDetector - Autocorrelation Algorithm', () => {
   let detector;
 
   beforeEach(() => {
-    detector = new PitchDetector(48000);
+    detector = new PitchDetector(44100);
   });
 
   describe('Pure Sine Wave Detection', () => {
@@ -171,8 +171,8 @@ describe('PitchDetector - Autocorrelation Algorithm', () => {
 
     testCases.forEach(({ sineFreq, tolerance, note }) => {
       test(`Should detect ${sineFreq}Hz pure sine wave (${note}) within ${tolerance}Hz`, () => {
-        const sineBuffer = generateSineWave(sineFreq, 48000, 0.1);
-        const result = detector.autocorrelateAtOffset(sineBuffer, Math.floor(48000 / sineFreq));
+        const sineBuffer = generateSineWave(sineFreq, 44100, 0.1);
+        const result = detector.autocorrelateAtOffset(sineBuffer, Math.floor(44100 / sineFreq));
         
         // Check that autocorrelation shows reasonable correlation at the expected period
         expect(result).toBeGreaterThan(0.3); // Reasonable correlation expected
@@ -197,7 +197,7 @@ describe('PitchDetector - Autocorrelation Algorithm', () => {
 
     testCases.forEach(({ fundamental, expectedNote }) => {
       test(`Should detect ${fundamental}Hz fundamental in guitar-like waveform`, () => {
-        const complexBuffer = generateGuitarLikeWave(fundamental, 48000, 0.1);
+        const complexBuffer = generateGuitarLikeWave(fundamental, 44100, 0.1);
         
         // Test normalization doesn't break the signal
         detector.normalizeAudioBuffer(complexBuffer);
@@ -229,7 +229,7 @@ describe('PitchDetector - Autocorrelation Algorithm', () => {
     });
 
     test('Should not detect silence in audible signal', () => {
-      const loudBuffer = generateSineWave(440, 48000, 0.1);
+      const loudBuffer = generateSineWave(440, 44100, 0.1);
       const isSilent = detector.detectSilence(loudBuffer);
       expect(isSilent).toBe(false);
     });
@@ -325,7 +325,7 @@ describe('PitchDetector - Autocorrelation Algorithm', () => {
   describe('Performance and Stats', () => {
     test('getStats should return correct information', () => {
       const stats = detector.getStats();
-      expect(stats.sampleRate).toBe(48000);
+      expect(stats.sampleRate).toBe(44100);
       expect(stats.bufferSize).toBe(4096);
       expect(stats.processingBufferSize).toBe(2048);
       expect(stats.frequencyRange).toBe('70-400Hz');
@@ -335,7 +335,7 @@ describe('PitchDetector - Autocorrelation Algorithm', () => {
     test('Should handle large buffers efficiently', () => {
       const largeBuffer = new Float32Array(8192);
       for (let i = 0; i < largeBuffer.length; i++) {
-        largeBuffer[i] = Math.sin(2 * Math.PI * 440 * i / 48000);
+        largeBuffer[i] = Math.sin(2 * Math.PI * 440 * i / 44100);
       }
 
       const startTime = performance.now();

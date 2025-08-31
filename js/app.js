@@ -134,6 +134,8 @@ class GuitarTunerApp {
             this.tunerDisplay.updateTheme(prefs.theme);
         }
         
+        // Apply theme to DOM
+        Preferences.applyTheme();
     }
 
     setupTuningSelector() {
@@ -569,6 +571,7 @@ class GuitarTunerApp {
                 if (this.tunerDisplay) {
                     this.tunerDisplay.updateTheme(value);
                 }
+                Preferences.applyTheme();
                 break;
             case 'updateRate':
                 this.updateRate = value;

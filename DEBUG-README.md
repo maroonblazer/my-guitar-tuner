@@ -52,7 +52,7 @@ tunerDebug.analyzePerformance()       // Get analysis
 - Check Audio Levels section:
   - RMS should be > 0.000001 when playing
   - Peak should respond to string plucks  
-  - Sample Rate should be 48000 Hz
+  - Sample Rate should be 44100 Hz
 
 ## Key Metrics to Monitor
 

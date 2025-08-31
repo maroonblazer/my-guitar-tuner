@@ -177,7 +177,7 @@ Expected:
 #### Test Case 3.1.1: Input to Display Latency
 ```javascript
 function measureLatency() {
-  const testTone = generateSineWave(110, 48000, 0.1);
+  const testTone = generateSineWave(110, 44100, 0.1);
   const startTime = performance.now();
   
   // Process through pipeline

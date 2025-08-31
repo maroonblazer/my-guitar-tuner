@@ -32,7 +32,7 @@ tunerDebug.runAccuracyTest()
 2. Look at "Audio Levels" section:
    - **RMS**: Should be > 0.000001 when playing guitar
    - **Peak**: Should show signal peaks when strings are plucked
-   - **Sample Rate**: Should be 48000 Hz for Spark 2 interface
+   - **Sample Rate**: Should be 44100 Hz (default, auto-detects interface)
 
 **If no signal detected:**
 ```javascript
@@ -65,7 +65,7 @@ tunerDebug.playTestTone(146.832, 3000) // D string
 
 **Monitor autocorrelation performance:**
 1. Watch "Autocorrelation" section in debug overlay
-2. **Best Offset**: Should correspond to frequency (48000/frequency)
+2. **Best Offset**: Should correspond to frequency (44100/frequency)
 3. **Max Correlation**: Higher values = better detection confidence
 4. **Harmonic Detected**: Shows if harmonic correction is applied
 
@@ -281,7 +281,7 @@ window.app.logDetection = (pitchData) => {
 
 ### ✅ Audio Input Issues
 - [ ] Spark 2 USB Audio device detected in debug overlay
-- [ ] Sample rate shows 48000 Hz
+- [ ] Sample rate shows 44100 Hz
 - [ ] RMS levels > 0.000001 when playing
 - [ ] Peak levels respond to string plucks
 

@@ -1,5 +1,5 @@
 class PitchDetector {
-    constructor(sampleRate = 48000) {
+    constructor(sampleRate = 44100) {
         this.sampleRate = sampleRate;
         this.bufferSize = 4096;
         this.processingBuffer = new Float32Array(2048);

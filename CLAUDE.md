@@ -45,7 +45,7 @@ This is a vanilla JavaScript web application with automated testing:
 
 ### Key Technical Specifications
 
-- **Sample Rate**: 48 kHz (auto-detect from interface)
+- **Sample Rate**: 44.1 kHz (default, auto-detect from interface)
 - **Buffer Size**: 4096 samples for optimal frequency resolution
 - **Detection Range**: 73.42 Hz (D2) to 349.23 Hz (F4)
 - **Update Rate**: 15 Hz minimum for pitch detection, 60 fps for UI
@@ -60,7 +60,7 @@ const constraints = {
     noiseSuppression: false,
     autoGainControl: false,
     latency: 0.01,
-    sampleRate: 48000,
+    sampleRate: 44100,
     channelCount: 1
   }
 };
