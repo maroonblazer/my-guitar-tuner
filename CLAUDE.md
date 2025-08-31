@@ -4,9 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Development Commands
 
-This is a vanilla JavaScript web application with no build system or package manager:
+This is a vanilla JavaScript web application with automated testing:
 - **Development**: Open `index.html` in Firefox (primary browser)
-- **Testing**: Manual testing with electric guitar + Focusrite Clarett+ 2 Pre interface
+- **Testing**: 
+  - Unit Tests: `npm test` (Jest)
+  - E2E Tests: `npm run test:e2e` (Playwright)  
+  - All Tests: `npm run test:all`
+  - Manual testing with electric guitar + Spark 2 USB Audio interface
 - **Deployment**: Static files can be served directly from any web server
 
 ## Project Architecture
@@ -94,12 +98,18 @@ Default standard tuning (EADGBE) with framework for custom tunings:
 - Object pooling for frequently allocated buffers
 
 ### Testing Approach
-- Manual testing with actual guitar and Spark 2 USB Audio interface
-- Pure tone frequency accuracy validation with built-in test tone generator
-- Latency measurements with comprehensive performance profiler
-- Cross-string detection accuracy in multiple tunings
-- Real-time debug overlay for audio levels and pitch analysis
-- Automated accuracy testing with guitar frequency sweep
+- **Automated Tests**:
+  - Unit tests (Jest): Frequency conversion, string detection, autocorrelation algorithms
+  - E2E tests (Playwright): UI interactions, theme switching, accessibility
+  - Coverage reports: `npm run test:coverage`
+  - CI/CD ready with both Firefox and Chromium browsers
+- **Manual Testing**:
+  - Manual testing with actual guitar and Spark 2 USB Audio interface
+  - Pure tone frequency accuracy validation with built-in test tone generator
+  - Latency measurements with comprehensive performance profiler
+  - Cross-string detection accuracy in multiple tunings
+  - Real-time debug overlay for audio levels and pitch analysis
+  - Automated accuracy testing with guitar frequency sweep
 
 ### Debug and Profiling Tools
 The application includes comprehensive debugging tools for systematic troubleshooting:

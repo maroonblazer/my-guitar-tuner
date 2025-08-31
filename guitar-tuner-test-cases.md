@@ -111,7 +111,7 @@ function generateGuitarLikeWave(fundamental, sampleRate, duration) {
 ```
 Steps:
 1. Open application
-2. Check if Focusrite Clarett+ 2 Pre is detected
+2. Check if Spark 2 USB Audio interface is detected
 3. Verify it's selected as default input
 4. Fall back to system default if not available
 
@@ -339,7 +339,7 @@ Test: Professional tuning accuracy
 
 ### 8.2 Real-World Guitar Test
 ```
-Equipment: Electric guitar + Focusrite interface
+Equipment: Electric guitar + Spark 2 USB Audio interface
 Test each string:
 1. Tune to perfect pitch using hardware tuner
 2. Verify web app shows "in tune" (green)
