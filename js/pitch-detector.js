@@ -193,10 +193,10 @@ class PitchDetector {
         let bestMatch = null;
         let bestMatchError = Infinity;
         
-        // First check if it's already close to a fundamental (within 2%)
+        // First check if it's already close to a fundamental (within 5% to allow for detuning)
         for (let fundamental of guitarFundamentals) {
             const error = Math.abs(frequency - fundamental) / fundamental;
-            if (error < 0.02 && error < bestMatchError) {
+            if (error < 0.05 && error < bestMatchError) {
                 bestMatch = { fundamental, harmonic: 1, error, confidence: 1.0 - error };
                 bestMatchError = error;
             }
@@ -226,10 +226,19 @@ class PitchDetector {
         
         // Additional validation: check if the detected fundamental makes sense
         if (bestMatch && this.useHarmonicDetection) {
-            // Only apply harmonic correction if confidence is high enough
-            const minConfidence = bestMatch.harmonic === 1 ? 0.9 : (bestMatch.harmonic === 2 ? 0.6 : 0.4);
+            // Be much more strict about harmonic corrections - only apply if very confident
+            const minConfidence = bestMatch.harmonic === 1 ? 0.95 : (bestMatch.harmonic === 2 ? 0.8 : 0.7);
             
-            if (bestMatch.confidence >= minConfidence) {
+            // For fundamental frequencies (harmonic === 1), prefer the raw detected frequency over "corrected" standard tuning
+            if (bestMatch.harmonic === 1) {
+                // Don't "correct" to standard tuning - use the actual detected frequency
+                guitarFundamental = frequency;
+                harmonicInfo = { 
+                    detected: false, 
+                    harmonic: 1, 
+                    confidence: bestMatch.confidence 
+                };
+            } else if (bestMatch.confidence >= minConfidence) {
                 guitarFundamental = bestMatch.fundamental;
                 harmonicInfo = { 
                     detected: bestMatch.harmonic > 1, 

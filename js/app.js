@@ -36,11 +36,11 @@ class GuitarTunerApp {
         this.currentHeldNote = null;
         this.currentHeldOctave = null;
         this.noteHoldStartTime = 0;
-        this.minNoteHoldTime = 800; // Reduced hold time for better responsiveness
+        this.minNoteHoldTime = 400; // Much shorter hold time for better responsiveness 
         this.noteConfirmationCount = 0;
-        this.minConfirmationsForChange = 2; // Reduced confirmations needed
+        this.minConfirmationsForChange = 1; // Only need 1 confirmation for faster response
         this.consecutiveNoteReadings = []; // Track recent note readings for stability
-        this.maxReadingsBuffer = 5; // Keep last 5 readings
+        this.maxReadingsBuffer = 3; // Smaller buffer for faster response
         
         // Track user device selection to prevent auto-override
         this.userSelectedDeviceId = null;
@@ -336,7 +336,7 @@ class GuitarTunerApp {
         if (isNewNote) {
             if (!this.currentHeldNote) {
                 // No current held note - start holding if stable enough
-                if (stabilityRatio >= 0.6) {
+                if (stabilityRatio >= 0.4) {
                     this.currentHeldNote = displayNote;
                     this.currentHeldOctave = displayOctave;
                     this.noteHoldStartTime = currentTime;
@@ -349,7 +349,7 @@ class GuitarTunerApp {
                 const holdTimeElapsed = currentTime - this.noteHoldStartTime;
                 
                 // Check if new note is stable enough to consider switching
-                if (stabilityRatio >= 0.8 && holdTimeElapsed >= this.minNoteHoldTime) {
+                if (stabilityRatio >= 0.5 && holdTimeElapsed >= this.minNoteHoldTime) {
                     // High stability and enough time has passed
                     this.noteConfirmationCount++;
                     
