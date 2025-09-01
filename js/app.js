@@ -10,6 +10,8 @@ class GuitarTunerApp {
         this.isRunning = false;
         this.updateInterval = null;
         this.updateRate = 15; // Hz
+        this.useWorklet = false;
+        this.latestPitchData = null;
         
         this.currentState = {
             frequency: 0,
@@ -91,6 +93,7 @@ class GuitarTunerApp {
             tuningSelect: document.getElementById('tuningSelect'),
             deviceSelect: document.getElementById('deviceSelect'),
             themeToggle: document.getElementById('themeToggle'),
+            workletToggle: document.getElementById('workletToggle'),
             currentDevice: document.getElementById('currentDevice'),
             deviceInfo: document.getElementById('deviceInfo')
         };
@@ -119,6 +122,18 @@ class GuitarTunerApp {
                 this.toggleTheme();
             });
         }
+
+        if (this.elements.workletToggle) {
+            this.elements.workletToggle.addEventListener('change', (e) => {
+                const enabled = !!e.target.checked;
+                Preferences.set('enableWorklet', enabled);
+                // Apply change by restarting audio pipeline if running
+                if (this.isRunning) {
+                    this.stop();
+                    setTimeout(() => this.start(), 100);
+                }
+            });
+        }
         
         window.addEventListener('beforeunload', () => this.stop());
         
@@ -129,6 +144,9 @@ class GuitarTunerApp {
         this.updateRate = prefs.updateRate || 15;
         this.currentState.theme = prefs.theme;
         this.currentState.selectedTuning = prefs.selectedTuning;
+        if (this.elements.workletToggle) {
+            this.elements.workletToggle.checked = !!prefs.enableWorklet;
+        }
         
         if (this.tunerDisplay) {
             this.tunerDisplay.updateTheme(prefs.theme);
@@ -221,7 +239,16 @@ class GuitarTunerApp {
                 const actualSampleRate = this.audioInput.getContext().sampleRate;
                 this.pitchDetector.updateSampleRate(actualSampleRate);
             }
-            
+
+            // If an AudioWorklet pitch node is active, wire message handling
+            this.useWorklet = this.audioInput && this.audioInput.isWorkletActive();
+            if (this.useWorklet) {
+                this.audioInput.onPitch((data) => {
+                    // Store last result; UI updates are throttled by update loop
+                    this.latestPitchData = data && typeof data.frequency === 'number' ? data : null;
+                });
+            }
+
             this.isRunning = true;
             this.updateState({ isListening: true });
             this.startProcessing();
@@ -282,9 +309,71 @@ class GuitarTunerApp {
         const intervalMs = 1000 / this.updateRate;
         
         this.updateInterval = setInterval(() => {
-            this.processAudio();
+            if (this.useWorklet) {
+                this.processWorkletData();
+            } else {
+                this.processAudio();
+            }
         }, intervalMs);
         
+    }
+
+    processWorkletData() {
+        if (!this.isRunning) return;
+        const pitchData = this.latestPitchData;
+        if (!pitchData) {
+            // No data yet; show no signal via display path
+            if (this.tunerDisplay) this.tunerDisplay.update({ frequency: -1, confidence: 0 });
+            return;
+        }
+
+        // Update state and UI similar to processAudio
+        if (pitchData.frequency > 0) {
+            const stringInfo = this.detectString(pitchData.frequency);
+            this.updateState({ stringIndex: stringInfo.stringIndex });
+        }
+
+        this.updateState({
+            frequency: pitchData.frequency,
+            note: pitchData.note,
+            octave: pitchData.octave,
+            cents: pitchData.cents,
+            confidence: pitchData.confidence,
+            targetFrequency: pitchData.targetFrequency
+        });
+
+        // Choose between worklet result and fallback if needed
+        let displayData = pitchData;
+        // Use same display threshold as UI
+        let displayThreshold = 0.03;
+        try {
+            if (window.Preferences && typeof window.Preferences.get === 'function') {
+                displayThreshold = window.Preferences.get('detectorDisplayThreshold') ?? displayThreshold;
+            }
+        } catch (_) {}
+
+        if ((!pitchData || pitchData.frequency <= 0 || (pitchData.confidence || 0) < displayThreshold) && this.audioInput && this.pitchDetector) {
+            const audioData = this.audioInput.getAudioData();
+            if (audioData) {
+                const fallback = this.pitchDetector.detectPitch(audioData);
+                if ((fallback.confidence || 0) > (pitchData.confidence || 0)) {
+                    displayData = fallback;
+                }
+            }
+        }
+
+        if (this.tunerDisplay) {
+            this.tunerDisplay.update(displayData);
+        }
+
+        // Update debug overlay (audio levels + pitch)
+        if (this.debugOverlay) {
+            const audioData = this.audioInput ? this.audioInput.getAudioData() : null;
+            if (audioData) {
+                this.debugOverlay.updateAudioLevels(audioData, this.audioInput.getContext().sampleRate);
+            }
+            this.debugOverlay.updatePitchData(displayData, 0);
+        }
     }
 
     processAudio() {
@@ -692,4 +781,3 @@ window.tunerDebug = {
         }
     }
 };
-

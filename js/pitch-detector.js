@@ -5,7 +5,7 @@ class PitchDetector {
         this.processingBuffer = new Float32Array(2048);
         this.minFrequency = 70;   // Hz
         this.maxFrequency = 400;  // Hz
-        this.confidenceThreshold = 0.03; // Much lower threshold to catch pluck transients
+        this.confidenceThreshold = 0.02; // Lower for snappier response
         this.useHarmonicDetection = true; // Enable harmonic detection for guitar
         
         this.minPeriod = Math.floor(this.sampleRate / this.maxFrequency);

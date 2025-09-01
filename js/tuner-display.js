@@ -103,8 +103,17 @@ class TunerDisplay {
 
     update(pitchData) {
         if (!pitchData) return;
+        this.lastConfidence = pitchData.confidence || 0;
 
-        if (pitchData.frequency > 0 && pitchData.confidence > 0.03) {
+        // Use configurable display threshold if available
+        let displayThreshold = 0.03;
+        try {
+            if (window.Preferences && typeof window.Preferences.get === 'function') {
+                displayThreshold = window.Preferences.get('detectorDisplayThreshold') ?? displayThreshold;
+            }
+        } catch (_) {}
+
+        if (pitchData.frequency > 0 && this.lastConfidence > displayThreshold) {
             this.updateDisplay(pitchData);
             this.updateNeedle(pitchData.cents || 0);
         } else {
@@ -217,7 +226,10 @@ class TunerDisplay {
 
     drawNeedle() {
         const diff = this.targetAngle - this.currentAngle;
-        this.currentAngle += diff * 0.15;
+        // Snappier easing when confidence is higher
+        const conf = this.lastConfidence || 0;
+        const factor = conf > 0.8 ? 0.28 : (conf > 0.5 ? 0.22 : 0.18);
+        this.currentAngle += diff * factor;
         
         this.ctx.save();
         this.ctx.translate(this.centerX, this.centerY);

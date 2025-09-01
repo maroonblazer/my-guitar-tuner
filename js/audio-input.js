@@ -9,12 +9,17 @@ class AudioInput {
         this.availableDevices = [];
         this.userPreferredDeviceId = null; // Track user's device selection
         
+        // AudioWorklet integration
+        this.pitchNode = null;
+        this.silentGain = null; // Keep worklet node alive without audible output
+        this.workletEnabled = true;
+        
         this.constraints = {
             audio: {
                 echoCancellation: false,
                 noiseSuppression: false,
                 autoGainControl: false,
-                channelCount: 1
+                channelCount: { ideal: 2 }
             }
         };
         
@@ -25,7 +30,7 @@ class AudioInput {
                 autoGainControl: false,
                 latency: { ideal: 0.01 },
                 sampleRate: { ideal: 44100 },
-                channelCount: 1
+                channelCount: { ideal: 2 }
             }
         };
     }
@@ -45,6 +50,64 @@ class AudioInput {
         } catch (error) {
             console.error('Failed to initialize audio input:', error);
             return false;
+        }
+    }
+
+    async setupPitchWorklet() {
+        try {
+            if (!this.audioContext || !this.source) return false;
+            if (!('audioWorklet' in this.audioContext)) return false;
+
+            // Honor preferences if available
+            try {
+                if (window.Preferences) {
+                    const pref = window.Preferences.get('enableWorklet');
+                    if (typeof pref === 'boolean') this.workletEnabled = pref;
+                }
+            } catch (_) {}
+
+            if (!this.workletEnabled) return false;
+
+            // Load worklet module
+            await this.audioContext.audioWorklet.addModule('js/pitch-processor.worklet.js');
+
+            this.pitchNode = new AudioWorkletNode(this.audioContext, 'pitch-processor');
+            // Optional: forward configuration
+            this.pitchNode.port.postMessage({
+                type: 'config',
+                minFrequency: 70,
+                maxFrequency: 400,
+                confidenceThreshold: 0.03
+            });
+
+            // Ensure node stays in graph with silence
+            this.silentGain = this.audioContext.createGain();
+            this.silentGain.gain.value = 0;
+
+            // Connect graph: source -> [analyser, pitchNode]
+            this.source.connect(this.pitchNode);
+            this.pitchNode.connect(this.silentGain);
+            this.silentGain.connect(this.audioContext.destination);
+
+            return true;
+        } catch (err) {
+            console.warn('AudioWorklet setup failed, falling back to main-thread detection:', err);
+            this.disposeWorklet();
+            return false;
+        }
+    }
+
+    disposeWorklet() {
+        try {
+            if (this.pitchNode) {
+                try { this.pitchNode.disconnect(); } catch(_) {}
+            }
+            if (this.silentGain) {
+                try { this.silentGain.disconnect(); } catch(_) {}
+            }
+        } finally {
+            this.pitchNode = null;
+            this.silentGain = null;
         }
     }
 
@@ -120,7 +183,8 @@ class AudioInput {
                     audio: {
                         echoCancellation: false,
                         noiseSuppression: false,
-                        autoGainControl: false
+                        autoGainControl: false,
+                        channelCount: { ideal: 2 }
                     }
                 };
                 
@@ -177,6 +241,9 @@ class AudioInput {
             this.analyser.maxDecibels = -10;
 
             this.source.connect(this.analyser);
+
+            // Attempt to set up AudioWorklet-based pitch detection
+            await this.setupPitchWorklet();
 
             this.isListening = true;
             
@@ -266,6 +333,8 @@ class AudioInput {
             this.analyser = null;
         }
 
+        this.disposeWorklet();
+
         this.isListening = false;
     }
 
@@ -326,5 +395,19 @@ class AudioInput {
 
     isActive() {
         return this.isListening;
+    }
+
+    isWorkletActive() {
+        return !!this.pitchNode;
+    }
+
+    onPitch(callback) {
+        if (this.pitchNode && this.pitchNode.port) {
+            this.pitchNode.port.onmessage = (event) => {
+                if (typeof callback === 'function') callback(event.data);
+            };
+            return true;
+        }
+        return false;
     }
 }
